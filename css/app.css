@@ -38,7 +38,7 @@ main{max-width:1360px;margin:0 auto;padding:24px clamp(16px,3vw,40px) 56px}
 .m{max-width:82%;padding:8px 11px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.a{align-self:flex-start;background:var(--branco);border:1px solid var(--tinta);border-radius:2px 14px 14px 14px}
 .m.p{align-self:flex-end;background:var(--bolha);color:var(--bolhatxt);border-radius:14px 2px 14px 14px}
-.m.s{align-self:center;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--fraco);border-block:1px dashed var(--regua);padding:6px 0;max-width:100%;text-align:center}
+.m.s{align-self:center;flex:none;height:auto;display:block;border:0;border-radius:0;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--fraco);border-block:1px dashed var(--regua);padding:6px 0;max-width:100%;text-align:center}
 .m .h{display:block;font:400 10px 'IBM Plex Mono',monospace;opacity:.7;text-align:right;margin-top:3px}
 .digitando{align-self:flex-start;font:500 12px 'IBM Plex Mono',monospace;color:var(--fraco);padding:4px 8px}
 .sugestoes{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0;background:var(--papel)}
