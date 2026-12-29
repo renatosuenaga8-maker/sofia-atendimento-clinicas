@@ -84,7 +84,7 @@
   function desenharCelular(digitando) {
     $('relogio').textContent = `${Util.diaCurto(st.ag.agora).toUpperCase()} · ${hhmm(st.ag.agora)}`;
     $('msgs').innerHTML = st.msgs.map((m) => m.de === 's' ? `<div class="m s">${esc(m.texto)}</div>` : `<div class="m ${m.de}">${esc(m.texto)}<span class="h">${esc(m.hora)}</span></div>`).join('') + (digitando ? '<div class="digitando">Sofia está digitando…</div>' : '');
-    $('msgs').scrollTop = $('msgs').scrollHeight;
+    const rolar = () => { $('msgs').scrollTop = $('msgs').scrollHeight; }; rolar(); requestAnimationFrame(rolar); setTimeout(rolar, 60);
     $('sug').innerHTML = digitando ? '' : sugestoes().map((s) => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('');
     $('prontas').innerHTML = PRONTAS[st.chave].map(([l, t], i) => `<button class="btn" data-p="${i}">${esc(l)}</button>`).join('');
   }
