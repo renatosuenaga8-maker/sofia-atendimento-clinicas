@@ -130,7 +130,7 @@
     const horas = [...new Set(doProf.map((s) => s.hora))].sort((a, b) => Util.minutos(a) - Util.minutos(b));
     const semana = doProf.filter((s) => dias.some((d) => Util.iso(d) === s.data));
     $('agSemana').textContent = `${st.dados.clinica.Nome} · semana de ${Util.diaCurto(dias[0]).slice(4)} a ${Util.diaCurto(dias[5]).slice(4)}`;
-    $('agResumo').textContent = `${semana.filter((s) => s.origem === 'WhatsApp (Sofia)').length} consultas marcadas pela Sofia, ${semana.filter((s) => s.status === 'Livre' && Util.quando(s) > ag.agora).length} horários livres`;
+    $('agResumo').textContent = `${st.prof}: ${semana.filter((s) => s.origem === 'WhatsApp (Sofia)').length} consultas marcadas pela Sofia e ${semana.filter((s) => s.status === 'Livre' && Util.quando(s) > ag.agora).length} horários livres nesta semana`;
     $('agProf').innerHTML = st.dados.profissionais.map((p) => `<button class="btn${p.nome === st.prof ? ' on' : ''}" data-prof="${esc(p.nome)}">${esc(p.nome.replace(/^Dra?\. /, ''))} · ${esc(p.especialidade)}</button>`).join('');
     $('semAnt').disabled = st.semana <= 0; $('semProx').disabled = st.semana >= 3;
     const cel = (d, h) => {
