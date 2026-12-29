@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 :root{color-scheme:light dark;
 --papel:light-dark(#F2EDE2,#16140F);--papel2:light-dark(#E6DFCF,#24211A);--branco:light-dark(#FFFFFF,#1E1B15);--tinta:light-dark(#141A22,#EDE6D6);
 --fraco:light-dark(#5C5648,#B6AE9C);--regua:light-dark(#C9BFA9,#4A4537);--linha:light-dark(#DDD3BE,#363226);--grade:light-dark(rgba(20,26,34,.045),rgba(237,230,214,.05));
