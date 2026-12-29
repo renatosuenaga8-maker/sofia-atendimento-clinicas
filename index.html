@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sofia · atendimento para clínicas</title>
+<meta name="claude:search" content="Demonstração de uma assistente virtual de WhatsApp para clínicas médicas e odontológicas, com dados fictícios. O visitante conversa como paciente num celular simulado e vê a agenda, o painel da recepção, o relatório do administrador e a configuração mudarem ao vivo. Visual de fichário de papel, com carimbos e abas de pasta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <div>
+    <div class="lbl">Demonstração · dados fictícios · não digite dados reais</div>
+    <h1>Sofia, a recepção que não dorme</h1>
+  </div>
+  <div class="modo" id="modo">Carregando…</div>
+</header>
+<nav aria-label="Telas">
+  <button data-v="demonstracao" aria-current="page">01 Demonstração</button>
+  <button data-v="recepcao">02 Recepção</button>
+  <button data-v="agenda">03 Agenda</button>
+  <button data-v="administrador">04 Administrador</button>
+  <button data-v="configuracao">05 Configuração</button>
+</nav>
+<main>
+  <section class="view on" id="v-demonstracao" aria-label="Demonstração">
+    <div class="controles">
+      <div><span class="lbl">A · Clínica</span><div class="seg" id="clinicas"><button class="btn on" data-c="clinica-aurora">Médica</button><button class="btn" data-c="sorriso-aurora">Odontológica</button></div></div>
+      <div><span class="lbl">B · Relógio da demonstração</span><div class="seg"><span class="relogio" id="relogio">—</span><button class="btn" id="mais1">+1 dia</button></div></div>
+      <div id="modoBox" hidden><span class="lbl">C · Quem responde</span><div class="seg"><button class="btn on" data-m="ia">IA completa</button><button class="btn" data-m="motor">Sem custo</button></div></div>
+      <div style="flex:1 1 420px"><span class="lbl">D · Conversas prontas</span><div class="chips" id="prontas"></div></div>
+    </div>
+    <div class="palco">
+      <div>
+        <div class="celular"><div class="tela">
+          <div class="topo"><div class="avatar">S</div><div><div style="font-weight:600;font-size:15px" id="titCel">Sofia</div><div class="mono" style="font-size:11px;color:var(--fraco)">assistente virtual · 24 h</div></div></div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="sugestoes" id="sug"></div>
+          <form class="envio" id="envio"><label for="campo" class="lbl" style="position:absolute;left:-9999px">Mensagem</label><input id="campo" autocomplete="off" placeholder="Escreva como paciente"><button aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></form>
+        </div></div>
+        <div class="legenda">o paciente vê isto no WhatsApp · <button class="btn" id="reiniciar" style="min-height:32px;padding:4px 10px;font-size:12px">recomeçar</button></div>
+      </div>
+      <div class="coluna">
+        <div class="cartao"><div class="cab"><h2>Registro da clínica</h2><span class="mono" style="font-size:12px;color:var(--fraco)" id="tipoClin"></span></div><div class="reg" id="registro"></div></div>
+        <div class="cartao livro"><div class="cab"><h3 id="livroTit">Livro da agenda</h3><button class="btn" data-ir="agenda" style="min-height:36px;padding:6px 10px">ver a semana →</button></div><div id="livro"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-recepcao" aria-label="Recepção">
+    <div class="lbl" id="recData"></div>
+    <h2 class="manchete" style="font-size:clamp(30px,4vw,44px)" id="recTit"></h2>
+    <div class="rec" style="margin-top:28px">
+      <div class="fila"><div class="lbl">Fila · urgência primeiro</div><div id="fila" style="display:flex;flex-direction:column;gap:14px"></div></div>
+      <div class="aberta" id="aberta"></div>
+      <div class="lado">
+        <div><div class="lbl">Amanhã · confirmações</div><div class="tres" id="tres"></div></div>
+        <div><div class="lbl">Vale ligar</div><div class="lista" id="ligar"></div></div>
+        <div><div class="lbl">Lista de espera</div><div class="lista" id="espera"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-agenda" aria-label="Agenda">
+    <div class="agtopo">
+      <div><div class="lbl" id="agSemana"></div><h2 class="manchete" style="font-size:clamp(28px,3.6vw,42px)" id="agResumo"></h2></div>
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+        <div class="seg" id="agProf"></div>
+        <div class="seg"><button class="btn" id="semAnt" aria-label="Semana anterior">← semana</button><button class="btn" id="semProx" aria-label="Próxima semana">semana →</button></div>
+      </div>
+    </div>
+    <div class="legendas"><span><b class="c-verde">▬</b> confirmado</span><span><b class="c-ocre">▬</b> aguardando confirmação</span><span><span class="s" style="display:inline-grid">S</span> marcado pela Sofia</span><span>+ livre</span><span>▨ bloqueado</span></div>
+    <div class="agwrap"><div class="grade cartao" id="grade"></div><div class="detalhe" id="detalhe"></div></div>
+  </section>
+
+  <section class="view" id="v-administrador" aria-label="Administrador">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end">
+      <div class="lbl" id="admPer"></div>
+      <div class="seg" id="admSeg"><button class="btn on" data-p="semana">Semana</button><button class="btn" data-p="mes">Mês</button></div>
+    </div>
+    <p class="manchete" id="admTit"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="duas">
+      <div style="flex:2 1 520px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:baseline"><span class="serif" style="font-size:28px">Consultas por quem marcou</span><span class="mono" style="font-size:12px"><span style="display:inline-block;width:12px;height:12px;background:var(--tinta)"></span> pela Sofia &nbsp; <span style="display:inline-block;width:12px;height:12px;border:1px solid var(--tinta);background-image:repeating-linear-gradient(45deg,var(--tinta) 0,var(--tinta) 1px,transparent 1px,transparent 5px)"></span> pela recepção</span></div>
+        <div class="barras" id="barras"></div><div class="rotulos" id="rotulos"></div>
+        <p id="admNota" style="font-size:15px"></p>
+      </div>
+      <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:30px">
+        <div><span class="serif" style="font-size:28px">Por que foram para a recepção</span><div id="motivos" style="margin-top:8px"></div></div>
+        <div class="bilhete"><div class="lbl" style="color:var(--tinta)">Para ensinar à Sofia</div><div id="ensinar" style="margin-top:8px;font-size:15px;line-height:1.55"></div><button class="btn" data-ir="configuracao" style="margin-top:10px;min-height:36px;padding:6px 10px">abrir a configuração →</button></div>
+      </div>
+    </div>
+    <p class="nota">Base fictícia da agenda de demonstração, somada ao que acontecer nesta conversa. O tempo poupado conta 4 minutos por conversa resolvida pela Sofia.</p>
+  </section>
+
+  <section class="view" id="v-configuracao" aria-label="Configuração">
+    <div class="lbl">Tudo o que a Sofia sabe vem daqui</div>
+    <h2 class="manchete" style="font-size:clamp(30px,4vw,44px)" id="confTit">Caderno da clínica</h2>
+    <div class="conf" style="margin-top:24px">
+      <div class="indice" id="indice"></div>
+      <div class="secoes" id="secoes"></div>
+    </div>
+  </section>
+</main>
+<script src="js/util.js"></script>
+<script src="js/seguranca.js"></script>
+<script src="js/agenda.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

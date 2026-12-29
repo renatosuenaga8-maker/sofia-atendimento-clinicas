@@ -1,0 +1,27 @@
+# Sofia · atendimento no WhatsApp para clínicas
+
+Demonstração de um agente de atendimento que marca, remarca e cancela consultas pelo WhatsApp, tira dúvidas de convênio, preço e preparo, e passa para a recepção tudo o que não deve responder sozinho.
+
+**Abra a demonstração:** https://renatosuenaga8-maker.github.io/sofia-atendimento-clinicas/
+
+## O que dá para fazer na demonstração
+
+- **Demonstração:** converse como paciente no celular e veja a clínica mudar ao lado. Dá para trocar entre uma clínica médica e uma odontológica, avançar um dia para ver o lembrete e usar conversas prontas.
+- **Recepção:** a fila com o que a Sofia passou para uma pessoa, com a urgência no topo.
+- **Agenda:** quatro semanas por profissional, com cancelamento e lista de espera.
+- **Administrador:** números da semana e do mês, calculados da agenda.
+- **Configuração:** a planilha da clínica que a Sofia segue.
+
+## Regras que o código garante
+
+- Só oferece horário livre, com antecedência mínima, e só marca depois de um resumo e do "sim" do paciente.
+- Confere se o convênio cobre a especialidade antes de marcar.
+- Não dá diagnóstico nem indica remédio.
+- Em urgência, orienta ligar 192 e avisa a recepção. Em sofrimento emocional, indica o CVV (188).
+- Diz que é uma assistente virtual quando perguntam.
+
+## Como foi medido
+
+60 conversas escritas como paciente escreve (sem acento, abreviado, com erro de digitação), mais 20 escritas depois, para medir sem viés. Nas 20 novas, a primeira rodada acertou 17 (85%). As falhas foram corrigidas e hoje todas passam.
+
+A demonstração usa o motor por regras, que roda no navegador sem custo. Todos os dados são fictícios.
