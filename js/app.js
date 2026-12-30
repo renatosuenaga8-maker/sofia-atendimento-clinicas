@@ -77,7 +77,7 @@
     st.ag.registrar('lembretes', `${outros} lembrete${outros === 1 ? '' : 's'} enviado${outros === 1 ? '' : 's'} a outros pacientes das próximas 48 h`);
     st.msgs.push({ de: 's', texto: `${Util.diaCurto(st.ag.agora)} · ${hhmm(st.ag.agora)}` });
     if (meus.length) { const m = motorDe(); if (m.estado.pausado) m.estado.pausado = false; st.msgs.push({ de: 'a', texto: m.lembrar(meus[0]), hora: hhmm(st.ag.agora) }); st.foco = meus[0].id; }
-    else st.msgs.push({ de: 's', texto: 'Ana não tem consulta nos próximos 2 dias · marque uma para ver o lembrete' });
+    else st.msgs.push({ de: 's', texto: 'O paciente não tem consulta nos próximos 2 dias · marque uma para ver o lembrete' });
     desenharTudo();
   }
 

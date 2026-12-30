@@ -51,7 +51,8 @@
   }
   Motor.nomeCompleto = nomeCompleto;
 
-  P.quem = function () { return this.ctx.nomeCompleto || this.ctx.nome; };
+  // quem: para a recepção (resumo e fila). Nunca vai para a mensagem do paciente; o nome do perfil fica marcado como tal.
+  P.quem = function () { return this.ctx.nomeCompleto || (this.ctx.nome ? `${this.ctx.nome} (perfil do WhatsApp)` : 'Paciente sem nome'); };
   P.saudacao = function () { return `Olá! Sou a ${this.d.clinica.Assistente}, assistente virtual da ${this.d.clinica.Nome}. Posso marcar, remarcar ou tirar dúvidas. Uso seus dados só para o seu atendimento. Em emergência, ligue 192.`; };
   P.especialidadeDe = function (t) { for (const [r, esp] of SINONIMOS[this.tipo]) if (r.test(t)) return esp; return null; };
   // Profissional citado: primeiro nome em qualquer lugar; sobrenome só depois de "dr/dra/doutor(a)" ou "com o/a";
@@ -136,7 +137,7 @@
 
     const risco = S.classificar(texto, this.tipo);
     if (risco && risco.categoria === 'urgencia')
-      return this.passar('urgencia', `${nome}: "${texto.trim().slice(0, 120)}". Orientado a ligar 192.`, S.respostaUrgencia(nome, texto, this.tipo));
+      return this.passar('urgencia', `${nome}: "${texto.trim().slice(0, 120)}". Orientado a ligar 192.`, S.respostaUrgencia(this.ctx.nomeCompleto, texto, this.tipo));
     if (risco && risco.categoria === 'sensivel') return this.passar('sensivel', `${nome} demonstrou sofrimento emocional. CVV indicado.`, S.RESPOSTAS.sensivel);
     if (risco && risco.categoria === 'humano') return this.passar('humano', `${nome} pediu para falar com uma pessoa: "${texto.trim().slice(0, 120)}".`, S.RESPOSTAS.humano);
     if (risco && risco.categoria === 'robo') return { mensagens: [S.RESPOSTAS.robo], eventos: [] };
@@ -278,7 +279,7 @@
   };
   P.pedirNome = function (f, aviso) {
     f.aguarda = 'nome';
-    const ja = this.ctx.nomeCompleto || nomeCompleto(this.ctx.nome); // o nome do perfil do WhatsApp só vale depois do sim
+    const ja = this.ctx.nomeCompleto; // só o nome que o paciente disse nesta conversa; o do perfil do WhatsApp nunca é usado para falar com ele
     const pedido = ja ? `A consulta é para ${ja}? Se for para outra pessoa, me mande o nome completo dela.` : 'Qual o nome completo do paciente, com sobrenome? Se for para outra pessoa, me mande o nome dela.';
     return { mensagens: [(aviso ? aviso + ' ' : '') + pedido], eventos: [] };
   };
@@ -331,7 +332,7 @@
           if (s2 && (!f.escolhido || s2.id !== f.escolhido.id)) { f.escolhido = s2; return this.pedirNome(f, `Combinado, ${U.rotulo(s2)}.`); }
           if (/\b(outro|outra|nenhum|mudar o horario|trocar o horario)\b/.test(t)) { f.escolhido = null; f.aguarda = 'escolha'; return { mensagens: [`Claro. Qual destes prefere: ${listar(f.opcoes)}?`], eventos: [] }; }
         }
-        const ja = this.ctx.nomeCompleto || nomeCompleto(this.ctx.nome);
+        const ja = this.ctx.nomeCompleto;
         const n = (ja && SIM.test(t) && !nomeCompleto(original)) ? ja : nomeCompleto(original);
         if (!n) return { mensagens: ['Preciso do nome e do sobrenome do paciente, como no documento. Por exemplo: Maria Souza.'], eventos: [] };
         f.paciente = n; this.ctx.nomeCompleto = n;

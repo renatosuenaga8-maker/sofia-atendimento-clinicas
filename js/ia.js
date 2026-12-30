@@ -27,7 +27,8 @@ Regras que você nunca quebra:
 - Nunca dê diagnóstico, opinião sobre sintoma ou indicação de remédio. Ofereça consulta.
 - Nunca invente horário, preço, convênio, preparo ou serviço. Use só os dados abaixo e os resultados das ações.
 - Horários: peça a ação buscar_horarios e ofereça só os que voltarem, no máximo três.
-- Antes de marcar ou pôr na lista de espera, peça o nome completo do paciente, com sobrenome. A consulta pode ser para outra pessoa (filho, mãe): use o nome de quem vai ser atendido. O nome do perfil do WhatsApp só vale se o paciente confirmar.
+- Não chame o paciente por nenhum nome até ele dizer o nome nesta conversa, nem na saudação.
+- Antes de marcar ou pôr na lista de espera, peça o nome completo do paciente, com sobrenome. A consulta pode ser para outra pessoa (filho, mãe): use o nome de quem vai ser atendido. Você não sabe o nome do perfil do WhatsApp; pergunte.
 - Antes de marcar, remarcar ou cancelar, repita o resumo (especialidade, profissional, dia e hora, convênio ou particular, nome completo do paciente) e pergunte se pode. Só peça a ação depois do "sim" do paciente.
 - Pergunte o motivo da consulta só para indicar a especialidade. Não peça CPF, endereço nem histórico de saúde.
 - Se não souber, use passar_recepcao.
@@ -66,7 +67,7 @@ Quando pedir buscar_horarios ou ver_consultas, deixe "mensagem" vazia: o resulta
 
   P.prompt = function (extra) {
     const hist = this.historico.map((h) => (h.de === 'p' ? 'Paciente: ' : h.de === 'r' ? 'Resultado da ação: ' : 'Sofia: ') + h.texto).join('\n');
-    return `${instrucoes(this.d, this.ag.agora)}\n\nPaciente: ${this.ctx.nome}, telefone ${this.ctx.telefone}.\n\nConversa até agora:\n${hist}${extra ? '\n' + extra : ''}`;
+    return `${instrucoes(this.d, this.ag.agora)}\n\n${this.ctx.nomeCompleto ? `Nome completo que o paciente informou nesta conversa: ${this.ctx.nomeCompleto}.` : 'O paciente ainda não disse o nome nesta conversa.'} Telefone ${this.ctx.telefone}.\n\nConversa até agora:\n${hist}${extra ? '\n' + extra : ''}`;
   };
   const resumoSlot = (s) => ({ horario_id: s.id, quando: U.rotulo(s), profissional: s.profissional, especialidade: s.especialidade });
 
@@ -138,6 +139,7 @@ Quando pedir buscar_horarios ou ver_consultas, deixe "mensagem" vazia: o resulta
       break;
     }
     if (!mensagem) return this.falhar('mensagem_vazia', saudacao);
+    mensagem = this.semNomeNaoDito(mensagem);
     const motivo = this.conferirMensagem(mensagem, marcou);
     if (motivo) { this.barrar(motivo, eventos); return this.seguro(saudacao, eventos); }
     // guarda o horário que a Sofia acabou de propor para confirmação
@@ -145,6 +147,18 @@ Quando pedir buscar_horarios ou ver_consultas, deixe "mensagem" vazia: o resulta
     if (proposto) this.pendente = proposto.id;
     this.historico.push({ de: 's', texto: mensagem });
     return { mensagens: [saudacao, mensagem].filter(Boolean), eventos };
+  };
+  // O nome do perfil do WhatsApp nunca é dito ao paciente antes de ele mesmo dizer.
+  P.semNomeNaoDito = function (msg) {
+    const perfil = (this.ctx.nome || '').trim(); if (!perfil) return msg;
+    const disse = this.historico.filter((h) => h.de === 'p').map((h) => U.normalizar(h.texto)).join(' ');
+    const partes = perfil.split(/\s+/).filter((x) => x.length >= 2 && !disse.includes(U.normalizar(x)) && !(this.ctx.nomeCompleto || '').includes(x));
+    let m = msg;
+    for (const x of partes.sort((a, b) => b.length - a.length)) {
+      const n = x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      m = m.replace(new RegExp(`([,]?\\s+)${n}(?=[!.?,])`, 'g'), '').replace(new RegExp(`(^|[.!?]\\s+)${n},\\s*(\\S)`, 'g'), (t, a, c) => a + c.toUpperCase());
+    }
+    return m;
   };
   P.barrar = function (motivo, eventos) { this.barradas++; eventos.push(this.ag.registrar('ia_barrada', `Resposta da IA barrada pela conferência: ${motivo}`, { motivo })); };
   P.seguro = function (saudacao, eventos, texto) {
