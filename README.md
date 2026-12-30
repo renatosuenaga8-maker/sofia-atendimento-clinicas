@@ -17,6 +17,8 @@ Demonstração de um agente de atendimento que marca, remarca e cancela consulta
 ## Regras que o código garante
 
 - Só oferece horário livre, com antecedência mínima, e só marca depois de um resumo e do "sim" do paciente.
+- Pede o nome completo de quem vai ser atendido, que pode ser outra pessoa, e mostra esse nome no resumo antes do "sim".
+- Entende o médico pedido pelo nome ou sobrenome, aceita troca de médico no meio da conversa e avisa quando a clínica não tem aquele médico.
 - Confere se o convênio cobre a especialidade antes de marcar.
 - Não dá diagnóstico nem indica remédio.
 - Em urgência, orienta ligar 192 e avisa a recepção. Em sofrimento emocional, indica o CVV (188).

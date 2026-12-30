@@ -20,15 +20,70 @@
   function Motor(agenda, contexto) {
     this.ag = agenda; this.d = agenda.dados;
     this.tipo = /odonto/i.test(this.d.clinica.Tipo) ? 'odonto' : 'med';
-    this.ctx = Object.assign({ nome: 'Ana Souza', telefone: '(00) 00000-9999' }, contexto || {});
+    this.ctx = Object.assign({ nome: 'Ana', telefone: '(00) 00000-9999', nomeCompleto: null }, contexto || {}); // nome: o do perfil do WhatsApp; nomeCompleto: o que o paciente informou
     this.estado = { fluxo: null, pausado: false, saudou: false };
   }
   const P = Motor.prototype;
   const primeiro = (n) => (n || '').split(' ')[0];
+  // Nome completo informado pelo paciente: nome e sobrenome, só letras, sem números. Devolve o nome arrumado ou null.
+  const LIGA = new Set(['da', 'de', 'do', 'das', 'dos', 'e', 'di', 'du', 'van', 'von']);
+  const PARENTE = new Set(['meu', 'minha', 'filho', 'filha', 'ele', 'ela', 'dele', 'dela', 'pra', 'para', 'pro', 'mae', 'mãe', 'pai', 'marido', 'esposa', 'mulher', 'avo', 'avó', 'avô', 'neto', 'neta', 'consulta', 'paciente', 'nome', 'quero', 'marcar', 'sim', 'nao', 'não', 'pode', 'esta', 'está', 'errado', 'errada', 'certo', 'certa', 'correto', 'correta', 'outra', 'outro', 'pessoa', 'horario', 'horário']);
+  function nomeCompleto(original) {
+    const txt = String(original || '');
+    if (/[,;]/.test(txt)) { // "é pra minha filha, Laura Mendes" · "Laura Mendes, minha filha"
+      for (const parte of txt.split(/[,;]/).reverse()) { const n = nomeSimples(parte); if (n) return n; }
+      return null;
+    }
+    return nomeSimples(txt);
+  }
+  function nomeSimples(original) {
+    let n = String(original || '').trim().replace(/[.!]+$/, '');
+    n = n.replace(/^((o|a) )?((meu|seu) nome( completo)? (e|é)|nome (dele|dela|do paciente|da paciente|do meu filho|da minha filha)( completo)?( (e|é)|:)|nome( completo)?:?|e|é|sou( o| a)?|me chamo|chamo|ela se chama|ele se chama|se chama|para|pra)\s+/i, '').trim();
+    n = n.replace(/\s+/g, ' ');
+    if (!n || n.length > 70 || /\d|@/.test(n)) return null;
+    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(n)) return null;
+    const partes = n.split(' ');
+    const fortes = partes.filter((x) => !LIGA.has(x.toLowerCase()));
+    if (fortes.some((x) => PARENTE.has(x.toLowerCase()))) return null;
+    if (fortes.length < 2 || partes.length > 7 || fortes.some((x) => x.replace(/['-]/g, '').length < 2)) return null;
+    if (/^(sim|nao|não|ok|oi|ola|olá|bom dia|boa tarde|boa noite|obrigad[oa])\b/i.test(n)) return null;
+    return partes.map((x, i) => (i > 0 && LIGA.has(x.toLowerCase())) ? x.toLowerCase() : x.toLowerCase().replace(/(^|['-])(\S)/g, (m, a, b) => a + b.toUpperCase())).join(' ');
+  }
+  Motor.nomeCompleto = nomeCompleto;
 
+  P.quem = function () { return this.ctx.nomeCompleto || this.ctx.nome; };
   P.saudacao = function () { return `Olá! Sou a ${this.d.clinica.Assistente}, assistente virtual da ${this.d.clinica.Nome}. Posso marcar, remarcar ou tirar dúvidas. Uso seus dados só para o seu atendimento. Em emergência, ligue 192.`; };
   P.especialidadeDe = function (t) { for (const [r, esp] of SINONIMOS[this.tipo]) if (r.test(t)) return esp; return null; };
-  P.profissionalNoTexto = function (t) { return this.d.profissionais.find((p) => t.includes(U.normalizar(p.nome.replace(/^(dra?\.?)\s*/i, '')).split(' ')[0])) || null; };
+  // Profissional citado: primeiro nome em qualquer lugar; sobrenome só depois de "dr/dra/doutor(a)" ou "com o/a";
+  // com título, aceita um erro de digitação (elena, livea).
+  const TITULO = /\b(dr|dra|doutor|doutora|medico|medica|dentista)\.?\s+([a-z]{3,})/;
+  function distancia(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 1) return 9; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+  P.partesProf = function (p) { return U.normalizar(p.nome.replace(/^(dra?\.?)\s*/i, '')).split(' ').filter((x) => x.length >= 3); };
+  P.profissionalNoTexto = function (t) {
+    const palavras = t.split(/[^a-z]+/);
+    const tit = TITULO.exec(t); const aposCom = /\bcom (o|a)\s+([a-z]{3,})/.exec(t);
+    for (const p of this.d.profissionais) {
+      const [prim, ...resto] = this.partesProf(p);
+      if (palavras.includes(prim)) return p;
+      for (const alvo of [tit && tit[2], aposCom && aposCom[2]].filter(Boolean)) if (resto.includes(alvo)) return p;
+      if (tit && tit[2].length >= 4 && [prim, ...resto].some((x) => x.length >= 4 && distancia(tit[2], x) <= 1)) return p;
+    }
+    return null;
+  };
+  // Nome de médico que a clínica não tem: "dr paulo". Devolve o nome escrito ou null.
+  P.profissionalDesconhecido = function (t) {
+    const tit = TITULO.exec(t); if (!tit || this.profissionalNoTexto(t)) return null;
+    if (/^(dermat|pediat|clinic|ortod|endod|geral|cardio|gineco)/.test(tit[2]) || ['que', 'pra', 'para', 'com', 'dos', 'das'].includes(tit[2])) return null;
+    return tit[2].charAt(0).toUpperCase() + tit[2].slice(1);
+  };
+  P.listaProfissionais = function () { const l = this.d.profissionais.map((p) => `${p.nome} (${p.especialidade})`); return l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; };
+  const DIAS_NOME = { dom: 'domingos', seg: 'segundas', ter: 'terças', qua: 'quartas', qui: 'quintas', sex: 'sextas', 'sáb': 'sábados', sab: 'sábados' };
+  const hora = (h) => String(h).replace(/^0(\d)/, '$1').replace(/:00$/, 'h').replace(/:(\d\d)$/, 'h$1');
+  P.diasDe = function (p) { const l = p.dias.split(',').map((x) => DIAS_NOME[x.trim()] || x.trim()); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]; };
+  // Especialidades comuns que a clínica não tem, para dizer isso em vez de perguntar de novo
+  const FORA = { med: [[/cardiolog/, 'Cardiologia'], [/ginecolog/, 'Ginecologia'], [/ortoped/, 'Ortopedia'], [/oftalmolog|oculista/, 'Oftalmologia'], [/neurolog/, 'Neurologia'], [/psiquiatr/, 'Psiquiatria'], [/psicolog/, 'Psicologia'], [/endocrin/, 'Endocrinologia'], [/urolog/, 'Urologia'], [/otorrino/, 'Otorrinolaringologia'], [/gastro/, 'Gastroenterologia'], [/nutri/, 'Nutrição']],
+                odonto: [[/implante/, 'Implante'], [/odontopediat|dentista infantil/, 'Odontopediatria'], [/periodont|gengiva/, 'Periodontia'], [/bucomaxilo|siso/, 'Cirurgia bucomaxilofacial']] };
+  P.especialidadeFora = function (t) { for (const [r, n] of FORA[this.tipo]) if (r.test(t)) return n; return null; };
   P.planoNoTexto = function (t) {
     const conhecido = this.d.convenios.find((c) => t.includes(U.normalizar(c.plano)) || t.includes(U.normalizar(c.plano).replace(/^plano /, '')));
     if (conhecido) return { plano: conhecido.plano, aceito: true };
@@ -59,7 +114,7 @@
 
   P.passar = function (motivo, resumo, mensagem) {
     this.estado.pausado = true; this.estado.fluxo = null;
-    const ev = this.ag.registrar('passagem', resumo, { motivo, paciente: this.ctx.nome, telefone: this.ctx.telefone });
+    const ev = this.ag.registrar('passagem', resumo, { motivo, paciente: this.quem(), telefone: this.ctx.telefone });
     return { mensagens: [mensagem], eventos: [ev], pausado: true };
   };
 
@@ -76,7 +131,7 @@
 
   P._responder = function (texto) {
     const t = U.normalizar(texto);
-    const ag = this.ag, est = this.estado, nome = this.ctx.nome;
+    const ag = this.ag, est = this.estado, nome = this.quem();
     if (est.pausado) return { mensagens: ['A nossa recepção já está com a sua conversa e responde por aqui em breve.'], eventos: [], pausado: true };
 
     const risco = S.classificar(texto, this.tipo);
@@ -112,6 +167,11 @@
     if (/\b(que horas|horario de (atendimento|funcionamento)|abre(m)?|fecha(m)?|funciona(m)?|ate que horas|aberto|abertos?)\b/.test(t) && !/\b(marcar|agendar|consulta|horarios? (livre|disponive))/.test(t) && this.d.clinica['Horário da recepção']) return { mensagens: [`A recepção funciona ${this.d.clinica['Horário da recepção']}. Por aqui, eu respondo a qualquer hora.`], eventos: [] };
     if (/\b(quanto custa|quanto e|qual o valor|qual valor|preco|valor da|valor do|valores|quanto fica|quanto sai|qto|qnto|quanto ta|quanto esta)\b/.test(t)) return this.responderPreco(this.especialidadeDe(t), t);
     if (/\b(preparo|jejum|preparar|antes do exame|antes da|antes de fazer|cuidados depois|depois do clareamento)\b/.test(t)) return this.responderPreparo(t);
+    { const pr = this.profissionalNoTexto(t);
+      if (pr && /\b(que dias?|quais dias|qual dia|dias? da semana|quando|que horas|horarios? d[oa]|atende (que|qual)|em que dia)\b/.test(t) && !/\b(marcar|agendar|livre|vaga|disponive)/.test(t)) {
+        this.estado.fluxo = { nome: 'oferta_marcar', esp: pr.especialidade };
+        return { mensagens: [`${pr.nome} atende ${pr.especialidade} às ${this.diasDe(pr)}, das ${hora(pr.inicio)} às ${hora(pr.fim)}. Quer ver os horários livres?`], eventos: [] };
+      } }
     const faq = this.faq(t);
     const pergunta = /\?\s*$/.test(original.trim()) || /^(voces|vcs|voce|faz|fazem|tem|atende|atendem|trabalham)\b/.test(t);
     const disponibilidade = /\b(disponivel|disponibilidade|livre|vaga|essa semana|semana que vem|hoje|amanha)\b/.test(t) && !!this.especialidadeDe(t);
@@ -122,7 +182,7 @@
     if (/^(oi|ola|bom dia|boa tarde|boa noite|eai|e ai|opa|tudo bem)\b/.test(t) && t.split(' ').length <= 4) return { mensagens: ['Como posso te ajudar? Posso marcar, remarcar ou cancelar consultas e tirar dúvidas sobre convênios, preços e preparos.'], eventos: [] };
     if (/^(obrigad|valeu|brigad|ok|tchau|ate mais)/.test(t)) return { mensagens: ['Por nada! Se precisar de algo, é só chamar por aqui.'], eventos: [] };
     ag.registrar('sem_resposta', `Pergunta fora da planilha: "${original.trim().slice(0, 120)}"`);
-    return this.passar('sem_resposta', `${this.ctx.nome} perguntou algo fora da planilha: "${original.trim().slice(0, 120)}".`,
+    return this.passar('sem_resposta', `${this.quem()} perguntou algo fora da planilha: "${original.trim().slice(0, 120)}".`,
       `Boa pergunta! Não tenho essa informação aqui e não quero te passar nada errado. Vou confirmar com a recepção, que te responde por aqui.`);
   };
 
@@ -170,7 +230,7 @@
   };
   P.responderPreparo = function (t) {
     const achado = this.d.preparos.find((p) => U.normalizar(p.item).split(' ').filter((w) => w.length > 3).some((w) => t.includes(w)));
-    if (!achado) return this.passar('sem_resposta', `${this.ctx.nome} perguntou de um preparo que não está cadastrado.`, 'Não tenho esse preparo cadastrado e não quero te passar nada errado. Vou pedir para a recepção te enviar por aqui.');
+    if (!achado) return this.passar('sem_resposta', `${this.quem()} perguntou de um preparo que não está cadastrado.`, 'Não tenho esse preparo cadastrado e não quero te passar nada errado. Vou pedir para a recepção te enviar por aqui.');
     return { mensagens: [`Preparo para ${achado.item.toLowerCase()}: ${achado.texto}`], eventos: [] };
   };
 
@@ -186,6 +246,12 @@
     const f = { nome: 'marcar', esp: this.especialidadeDe(t), prof: null, plano: null, motivo: null, opcoes: null, escolhido: null };
     const prof = this.profissionalNoTexto(t); if (prof) { f.prof = prof.nome; f.esp = prof.especialidade; }
     const plano = this.planoNoTexto(t); if (plano) f.plano = plano;
+    const desconhecido = this.profissionalDesconhecido(t), fora = !f.esp && this.especialidadeFora(t);
+    if (desconhecido || fora) {
+      this.estado.fluxo = f; f.aguarda = 'esp';
+      const quem = desconhecido ? `Não temos ${/\bdra\b|doutora|medica/.test(t) ? 'a Dra.' : 'o Dr.'} ${desconhecido}${fora ? ' nem ' + fora : ''} na ${this.d.clinica.Nome}.` : `A ${this.d.clinica.Nome} não tem ${fora}.`;
+      return { mensagens: [`${quem} Aqui atendem ${this.listaProfissionais()}. Com qual prefere marcar?`], eventos: [] };
+    }
     const mot = /\b(para|por causa de|por conta de|devido a)\s+(?!(o |a )?(meu|minha|mim|ele|ela|marcar|agendar|consulta)\b)(.{4,})$/.exec(t);
     if (f.esp && mot) f.motivo = mot[4].trim().slice(0, 140);
     this.estado.fluxo = f;
@@ -205,9 +271,16 @@
       f.aguarda = 'escolha';
       return { mensagens: [`Com ${f.opcoes[0].profissional} tenho: ${listar(f.opcoes)}. Qual prefere?`], eventos: [] };
     }
+    if (!f.paciente) return this.pedirNome(f);
     f.aguarda = 'confirma';
     const s = f.escolhido;
-    return { mensagens: [`Confirmando: ${s.especialidade} com ${s.profissional}, ${U.rotulo(s)}, ${f.plano.plano === 'Particular' ? 'particular' : f.plano.plano}, em nome de ${this.ctx.nome}. Posso marcar?`], eventos: [] };
+    return { mensagens: [`Confirmando: ${s.especialidade} com ${s.profissional}, ${U.rotulo(s)}, ${f.plano.plano === 'Particular' ? 'particular' : f.plano.plano}, em nome de ${f.paciente}. Posso marcar?`], eventos: [] };
+  };
+  P.pedirNome = function (f, aviso) {
+    f.aguarda = 'nome';
+    const ja = this.ctx.nomeCompleto || nomeCompleto(this.ctx.nome); // o nome do perfil do WhatsApp só vale depois do sim
+    const pedido = ja ? `A consulta é para ${ja}? Se for para outra pessoa, me mande o nome completo dela.` : 'Qual o nome completo do paciente, com sobrenome? Se for para outra pessoa, me mande o nome dela.';
+    return { mensagens: [(aviso ? aviso + ' ' : '') + pedido], eventos: [] };
   };
 
   P.continuar = function (t, original) {
@@ -230,8 +303,19 @@
   P.continuarMarcar = function (t, original) {
     const f = this.estado.fluxo, ag = this.ag;
     if (/\b(desisti|deixa pra la|esquece|cancela isso|nao quero mais)\b/.test(t)) { this.estado.fluxo = null; return { mensagens: ['Sem problema, não marquei nada. Se precisar, é só chamar.'], eventos: [] }; }
+    if (f.aguarda !== 'esp' && /\b(dr|dra|doutor|doutora|medico|medica|dentista|com o|com a|prefiro|trocar|troca|mudar|outro profissional)\b/.test(t)) {
+      const atual = f.prof || (f.opcoes && f.opcoes[0] && f.opcoes[0].profissional) || (f.esp && ag.profissionalDe(f.esp) && ag.profissionalDe(f.esp).nome);
+      const pr = this.profissionalNoTexto(t);
+      if (pr && pr.nome !== atual) {
+        if (pr.especialidade !== f.esp) f.motivo = null; // outra especialidade: o motivo anterior pode não valer
+        Object.assign(f, { prof: pr.nome, esp: pr.especialidade, opcoes: null, escolhido: null });
+        const r = this.proximoPassoMarcar(); r.mensagens[0] = `Combinado, com ${pr.nome} (${pr.especialidade}). ` + r.mensagens[0]; return r;
+      }
+      const desc = !pr && this.profissionalDesconhecido(t);
+      if (desc) return { mensagens: [`Não temos ${/\bdra\b|doutora|medica/.test(t) ? 'a Dra.' : 'o Dr.'} ${desc} na ${this.d.clinica.Nome}. Aqui atendem ${this.listaProfissionais()}. Quer seguir com ${atual} ou trocar?`], eventos: [] };
+    }
     switch (f.aguarda) {
-      case 'esp': { const e = this.especialidadeDe(t); const pr = this.profissionalNoTexto(t); if (pr) { f.prof = pr.nome; f.esp = pr.especialidade; } else if (e) f.esp = e; else return { mensagens: [`Não entendi a especialidade. Temos ${ag.especialidades().join(', ')}.`], eventos: [] }; if (!f.motivo && e && !this.d.profissionais.some((p) => t.includes(U.normalizar(p.especialidade)))) f.motivo = original.trim(); return this.proximoPassoMarcar(); }
+      case 'esp': { const e = this.especialidadeDe(t); const pr = this.profissionalNoTexto(t); const pl = this.planoNoTexto(t); if (pl) f.plano = pl; if (pr) { f.prof = pr.nome; f.esp = pr.especialidade; } else if (e) f.esp = e; else if (pl) return { mensagens: [`${pl.plano === 'Particular' ? 'Particular' : pl.plano}, anotado. Para qual especialidade ou profissional? Aqui atendem ${this.listaProfissionais()}.`], eventos: [] }; else return { mensagens: [`Não entendi a especialidade. Temos ${ag.especialidades().join(', ')}.`], eventos: [] }; if (!f.motivo && e && !this.d.profissionais.some((p) => t.includes(U.normalizar(p.especialidade)))) f.motivo = original.trim(); return this.proximoPassoMarcar(); }
       case 'plano': {
         const p = this.planoNoTexto(t);
         if (p) f.plano = p; else if (SIM.test(t) && f.plano && !ag.cobre(f.plano.plano, f.esp).ok) f.plano = { plano: 'Particular', aceito: true };
@@ -241,6 +325,23 @@
         return this.proximoPassoMarcar();
       }
       case 'motivo': f.motivo = original.trim().slice(0, 140); return this.proximoPassoMarcar();
+      case 'nome': {
+        if (f.opcoes && !nomeCompleto(original)) { // trocou de horário ou pediu outro antes de dizer o nome
+          const s2 = this.escolha(t, f.opcoes);
+          if (s2 && (!f.escolhido || s2.id !== f.escolhido.id)) { f.escolhido = s2; return this.pedirNome(f, `Combinado, ${U.rotulo(s2)}.`); }
+          if (/\b(outro|outra|nenhum|mudar o horario|trocar o horario)\b/.test(t)) { f.escolhido = null; f.aguarda = 'escolha'; return { mensagens: [`Claro. Qual destes prefere: ${listar(f.opcoes)}?`], eventos: [] }; }
+        }
+        const ja = this.ctx.nomeCompleto || nomeCompleto(this.ctx.nome);
+        const n = (ja && SIM.test(t) && !nomeCompleto(original)) ? ja : nomeCompleto(original);
+        if (!n) return { mensagens: ['Preciso do nome e do sobrenome do paciente, como no documento. Por exemplo: Maria Souza.'], eventos: [] };
+        f.paciente = n; this.ctx.nomeCompleto = n;
+        if (f.destino === 'espera') {
+          this.estado.fluxo = null;
+          this.ag.entrarNaEspera({ paciente: n, telefone: this.ctx.telefone, especialidade: f.esp });
+          return { mensagens: [`Pronto, ${n} está na lista de espera de ${f.esp}. Assim que abrir uma vaga, te aviso por aqui.`], eventos: [this.ag.eventos[this.ag.eventos.length - 1]] };
+        }
+        return this.proximoPassoMarcar();
+      }
       case 'escolha': {
         const s = this.escolha(t, f.opcoes);
         if (s) { f.escolhido = s; return this.proximoPassoMarcar(); }
@@ -259,7 +360,7 @@
       }
       case 'confirma': {
         if (SIM.test(t)) {
-          const r = ag.marcar({ slotId: f.escolhido.id, paciente: this.ctx.nome, telefone: this.ctx.telefone, convenio: f.plano.plano, motivo: f.motivo });
+          const r = ag.marcar({ slotId: f.escolhido.id, paciente: f.paciente, telefone: this.ctx.telefone, convenio: f.plano.plano, motivo: f.motivo });
           this.estado.fluxo = null;
           if (!r.ok) {
             if (r.erro === 'horario_ocupado') { this.estado.fluxo = Object.assign(f, { escolhido: null }); return Object.assign(this.proximoPassoMarcar(), { mensagens: ['Esse horário acabou de ser ocupado. Vou te mostrar outros.'].concat(this.proximoPassoMarcar().mensagens) }); }
@@ -269,14 +370,15 @@
           const ev = ag.eventos[ag.eventos.length - 1];
           return { mensagens: [`Pronto, está marcado! Leve documento com foto${f.plano.plano !== 'Particular' ? ' e a carteirinha do plano' : ''}. Vou te lembrar antes da consulta.`], eventos: [ev] };
         }
+        if (/\b(nome|outra pessoa|meu filho|minha filha|meu marido|minha esposa|minha mae|meu pai|errad)/.test(t)) { f.paciente = null; const n = nomeCompleto(original.replace(/^.*?(nome (certo |correto )?(e|é)|para|pra)\s+/i, '')); if (n) { f.paciente = n; this.ctx.nomeCompleto = n; return this.proximoPassoMarcar(); } return this.pedirNome(f, 'Sem problema.'); }
         { const s2 = this.escolha(t, f.opcoes); if (s2 && s2.id !== f.escolhido.id) { f.escolhido = s2; return this.proximoPassoMarcar(); } }
         if (NAO.test(t)) { f.escolhido = null; f.aguarda = 'escolha'; return { mensagens: [`Tudo bem, não marquei. Prefere outro destes: ${listar(f.opcoes)}?`], eventos: [] }; }
         const s = this.escolha(t, f.opcoes); if (s) { f.escolhido = s; return this.proximoPassoMarcar(); }
         return { mensagens: ['Posso marcar? Responda sim ou não.'], eventos: [] };
       }
       case 'espera': {
+        if (SIM.test(t)) { f.destino = 'espera'; return this.pedirNome(f); }
         this.estado.fluxo = null;
-        if (SIM.test(t)) { ag.entrarNaEspera({ paciente: this.ctx.nome, telefone: this.ctx.telefone, especialidade: f.esp }); return { mensagens: ['Pronto, você está na lista de espera. Assim que abrir uma vaga, te aviso por aqui.'], eventos: [ag.eventos[ag.eventos.length - 1]] }; }
         return { mensagens: ['Tudo bem! Se precisar, é só chamar por aqui.'], eventos: [] };
       }
     }
@@ -289,7 +391,7 @@
     if (!c.length) { this.estado.fluxo = { nome: 'oferta_marcar', esp: null }; return { mensagens: ['Não encontrei consulta marcada neste número. Quer marcar uma?'], eventos: [] }; }
     const atual = c[0];
     const op = this.ag.buscarHorarios({ profissional: atual.profissional, limite: 3, excluir: [atual.id] });
-    if (!op.length) return this.passar('sem_horario', `${this.ctx.nome} quer remarcar ${U.rotulo(atual)} e não há horário livre.`, 'Não tenho outro horário livre agora com esse profissional. Já passei para a recepção, que te ajuda por aqui.');
+    if (!op.length) return this.passar('sem_horario', `${this.quem()} quer remarcar ${U.rotulo(atual)} e não há horário livre.`, 'Não tenho outro horário livre agora com esse profissional. Já passei para a recepção, que te ajuda por aqui.');
     this.estado.fluxo = { nome: 'remarcar', atual, opcoes: op, aguarda: 'escolha' };
     return { mensagens: [`Achei: ${atual.especialidade} com ${atual.profissional}, ${U.rotulo(atual)}. Para quando quer mudar? Tenho ${listar(op)}.`], eventos: [] };
   };

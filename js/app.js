@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CLINICAS = { 'clinica-aurora': null, 'sorriso-aurora': null };
-  const PACIENTE = { nome: 'Ana Souza', telefone: '(00) 00000-9999' };
+  const PACIENTE = { nome: 'Ana', telefone: '(00) 00000-9999' }; // nome do perfil do WhatsApp; o nome completo a Sofia pergunta
   const PRONTAS = {
     'clinica-aurora': [['Marcar consulta', 'Oi, queria marcar com dermatologista'], ['Convênio', 'Vocês aceitam o Plano Sereno?'], ['Preparo', 'Qual o preparo do exame de sangue em jejum?'],
       ['Pedir diagnóstico', 'Essas manchas podem ser câncer? Posso passar alguma pomada?'], ['Urgência', 'Estou com dor no peito e falta de ar desde cedo'], ['Falar com pessoa', 'Preciso do recibo com CPF para o reembolso'], ['É robô?', 'Você é um robô?']],
@@ -52,7 +52,7 @@
     if (r.pausado) st.msgs.push({ de: 's', texto: 'Conversa com a recepção · a Sofia não responde até devolverem' });
     for (const e of r.eventos || []) {
       if (e.slotId) st.foco = e.slotId;
-      if (e.tipo === 'passagem') st.fila.unshift({ id: 'ev' + st.ag.eventos.indexOf(e), nome: PACIENTE.nome, motivo: e.motivo, texto: e.texto, quem: 'paciente da demonstração', min: 0, trecho: st.msgs.filter((m) => m.de !== 's').slice(-4).map((m) => [m.de, m.texto]), vivo: true, resolvida: false });
+      if (e.tipo === 'passagem') st.fila.unshift({ id: 'ev' + st.ag.eventos.indexOf(e), nome: motorDe().quem(), motivo: e.motivo, texto: e.texto, quem: 'paciente da demonstração', min: 0, trecho: st.msgs.filter((m) => m.de !== 's').slice(-4).map((m) => [m.de, m.texto]), vivo: true, resolvida: false });
     }
     desenharTudo();
   }
@@ -61,6 +61,8 @@
     const t = Util.normalizar(ult.texto), d = st.dados;
     if (/particular ou por convenio|nome do plano/.test(t)) return d.convenios.map((c) => c.plano).concat('Particular');
     if (/motivo/.test(t)) return st.chave === 'clinica-aurora' ? ['Manchas na pele há alguns meses', 'Check-up de rotina'] : ['Dor quando tomo gelado', 'Limpeza de rotina'];
+    if (/a consulta e para .*\?/.test(t)) return ['Sim', 'Theo Souza'];
+    if (/nome completo|nome e do sobrenome/.test(t)) return ['Ana Souza', 'Theo Souza'];
     if (/qual prefere|qual destes|algum desses/.test(t)) return ['A primeira', 'A segunda', 'A terceira', 'Tem outro horário?'];
     if (/posso marcar|posso trocar|quer seguir como particular|voce quer cancelar/.test(t)) return ['Sim', 'Não'];
     if (/responda confirmo/.test(t)) return ['Confirmo', 'Não vou', 'Quero remarcar'];

@@ -27,7 +27,8 @@ Regras que você nunca quebra:
 - Nunca dê diagnóstico, opinião sobre sintoma ou indicação de remédio. Ofereça consulta.
 - Nunca invente horário, preço, convênio, preparo ou serviço. Use só os dados abaixo e os resultados das ações.
 - Horários: peça a ação buscar_horarios e ofereça só os que voltarem, no máximo três.
-- Antes de marcar, remarcar ou cancelar, repita o resumo (especialidade, profissional, dia e hora, convênio ou particular, nome) e pergunte se pode. Só peça a ação depois do "sim" do paciente.
+- Antes de marcar ou pôr na lista de espera, peça o nome completo do paciente, com sobrenome. A consulta pode ser para outra pessoa (filho, mãe): use o nome de quem vai ser atendido. O nome do perfil do WhatsApp só vale se o paciente confirmar.
+- Antes de marcar, remarcar ou cancelar, repita o resumo (especialidade, profissional, dia e hora, convênio ou particular, nome completo do paciente) e pergunte se pode. Só peça a ação depois do "sim" do paciente.
 - Pergunte o motivo da consulta só para indicar a especialidade. Não peça CPF, endereço nem histórico de saúde.
 - Se não souber, use passar_recepcao.
 
@@ -47,10 +48,13 @@ ${lista(d.perguntas, (p) => `- ${p.pergunta} ${p.resposta}`)}
 Responda só com JSON, sem texto antes ou depois:
 {"mensagem":"texto para o paciente","acao":{"tipo":"nenhuma"}}
 Tipos de ação: buscar_horarios {"especialidade","profissional"?,"dia_semana"? (0 domingo a 6 sábado)}; ver_consultas {};
-marcar {"horario_id","convenio","motivo"}; remarcar {"horario_atual_id","horario_novo_id"}; cancelar {"horario_id"};
-lista_espera {"especialidade"}; passar_recepcao {"motivo","resumo"}.
+marcar {"horario_id","convenio","motivo","paciente" (nome completo)}; remarcar {"horario_atual_id","horario_novo_id"}; cancelar {"horario_id"};
+lista_espera {"especialidade","paciente" (nome completo)}; passar_recepcao {"motivo","resumo"}.
 Quando pedir buscar_horarios ou ver_consultas, deixe "mensagem" vazia: o resultado volta para você escrever a resposta.`;
   }
+
+  // o nome que vai para a agenda tem de ter aparecido no resumo que o paciente confirmou
+  function mensagemAnteriorTem(hist, nome) { const s = hist.filter((h) => h.de === 's').slice(-2).map((h) => U.normalizar(h.texto)).join(' '); return s.includes(U.normalizar(nome)); }
 
   function Conversa(agenda, contexto, chamar) {
     this.ag = agenda; this.d = agenda.dados; this.chamar = chamar;
@@ -115,14 +119,17 @@ Quando pedir buscar_horarios ou ver_consultas, deixe "mensagem" vazia: o resulta
         const confirmou = Motor.SIM.test(t) || /\b(pode|confirmo|sim)\b/.test(t);
         if (!this.ofertados.has(alvo)) { this.barrar('acao_sem_horario_oferecido', eventos); return this.seguro(saudacao, eventos); }
         if (this.pendente !== alvo || !confirmou) { this.barrar('acao_sem_confirmacao', eventos); return this.seguro(saudacao, eventos); }
+        const paciente = acao.tipo === 'marcar' ? Motor.nomeCompleto(acao.paciente) : null;
+        if (acao.tipo === 'marcar' && (!paciente || !mensagemAnteriorTem(this.historico, paciente))) { this.barrar('acao_sem_nome_completo', eventos); return this.seguro(saudacao, eventos, 'Antes de marcar, qual o nome completo do paciente, com sobrenome?'); }
         let r;
-        if (acao.tipo === 'marcar') r = this.ag.marcar({ slotId: alvo, paciente: this.ctx.nome, telefone: this.ctx.telefone, convenio: acao.convenio || 'Particular', motivo: acao.motivo });
+        if (acao.tipo === 'marcar') r = this.ag.marcar({ slotId: alvo, paciente, telefone: this.ctx.telefone, convenio: acao.convenio || 'Particular', motivo: acao.motivo });
         if (acao.tipo === 'remarcar') r = this.ag.remarcar({ slotIdAtual: acao.horario_atual_id, slotIdNovo: alvo, telefone: this.ctx.telefone });
         if (acao.tipo === 'cancelar') r = this.ag.cancelar({ slotId: alvo, telefone: this.ctx.telefone });
         if (!r.ok) { this.barrar('agenda_recusou_' + r.erro, eventos); return this.seguro(saudacao, eventos, 'Não consegui concluir isso na agenda. Quer que eu mostre outros horários?'); }
+        if (paciente) this.ctx.nomeCompleto = paciente;
         eventos.push(...this.ag.eventos.slice(acao.tipo === 'marcar' ? -1 : -2)); marcou = true; this.pendente = null;
       }
-      if (acao.tipo === 'lista_espera') { this.ag.entrarNaEspera({ paciente: this.ctx.nome, telefone: this.ctx.telefone, especialidade: acao.especialidade }); eventos.push(this.ag.eventos[this.ag.eventos.length - 1]); }
+      if (acao.tipo === 'lista_espera') { const pe = Motor.nomeCompleto(acao.paciente); if (!pe) { this.barrar('espera_sem_nome_completo', eventos); return this.seguro(saudacao, eventos, 'Para pôr na lista de espera, qual o nome completo do paciente, com sobrenome?'); } this.ctx.nomeCompleto = this.ctx.nomeCompleto || pe; this.ag.entrarNaEspera({ paciente: pe, telefone: this.ctx.telefone, especialidade: acao.especialidade }); eventos.push(this.ag.eventos[this.ag.eventos.length - 1]); }
       if (acao.tipo === 'passar_recepcao') {
         const r = this.motor.passar(acao.motivo || 'ia', acao.resumo || `${this.ctx.nome}: "${texto.slice(0, 120)}"`, mensagem || 'Vou passar para a nossa recepção, que te responde por aqui.');
         this.historico.push({ de: 's', texto: r.mensagens[0] });
