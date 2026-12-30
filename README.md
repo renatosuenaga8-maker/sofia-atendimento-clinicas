@@ -4,6 +4,8 @@ Demonstração de um agente de atendimento que marca, remarca e cancela consulta
 
 **Abra a demonstração:** https://renatosuenaga8-maker.github.io/sofia-atendimento-clinicas/
 
+**Página do projeto, com vídeo e resultados:** https://renatosuenaga8-maker.github.io/sofia-atendimento-clinicas/projeto/
+
 ## O que dá para fazer na demonstração
 
 - **Demonstração:** converse como paciente no celular e veja a clínica mudar ao lado. Dá para trocar entre uma clínica médica e uma odontológica, avançar um dia para ver o lembrete e usar conversas prontas.

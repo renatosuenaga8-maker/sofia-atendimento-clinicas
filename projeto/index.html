@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sofia · atendimento no WhatsApp para clínicas</title>
+<meta name="description" content="Agente de atendimento no WhatsApp para clínicas médicas e odontológicas: marca, remarca, lembra e passa para a recepção o que precisa de uma pessoa.">
+<meta property="og:title" content="Sofia · atendimento no WhatsApp para clínicas">
+<meta property="og:image" content="../docs/capa-1200x630.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--papel:#F2EDE2;--tinta:#141A22;--linha:#D9D1BF;--verde:#2E6B3F;--ocre:#8A5E1A;--azul:#23458C;--verm:#B0361A;--marca:#FFF3C9;--cartao:#FBF8F1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--tinta);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;background:var(--papel);
+  background-image:linear-gradient(var(--linha) 1px,transparent 1px),linear-gradient(90deg,var(--linha) 1px,transparent 1px);background-size:28px 28px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+a{color:var(--azul)}
+.folha{max-width:980px;margin:0 auto;padding:0 22px 64px}
+header.topo{padding:44px 0 28px;border-bottom:2px solid var(--tinta)}
+.selo{display:inline-block;font:600 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--tinta);padding:6px 9px;background:var(--cartao)}
+h1{font:400 clamp(44px,7vw,78px)/1 "Instrument Serif",Georgia,serif;margin:18px 0 14px;letter-spacing:-.01em}
+h1 em{font-style:italic}
+.lead{font-size:20px;max-width:640px;margin:0 0 24px}
+.botoes{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 18px;border:2px solid var(--tinta);font-weight:600;text-decoration:none;color:var(--tinta);background:var(--cartao);box-shadow:4px 4px 0 var(--tinta)}
+.btn.forte{background:var(--tinta);color:var(--papel)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--tinta)}
+section{margin-top:52px}
+.aba{display:inline-flex;align-items:center;gap:10px;background:var(--tinta);color:var(--papel);padding:6px 14px 6px 10px;font:600 13px/1 "IBM Plex Mono",monospace;letter-spacing:.04em}
+.aba b{background:var(--papel);color:var(--tinta);padding:3px 6px}
+h2{font:400 40px/1.1 "Instrument Serif",Georgia,serif;margin:14px 0 12px}
+.cartao{background:var(--cartao);border:2px solid var(--tinta);box-shadow:6px 6px 0 var(--tinta);padding:22px 24px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tres h3{font:400 26px/1.15 "Instrument Serif",Georgia,serif;margin:0 0 8px}
+.carimbo{display:inline-block;font:600 12px/1 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;border:2px solid currentColor;padding:5px 8px;transform:rotate(-2deg)}
+.c-verde{color:var(--verde)}.c-ocre{color:var(--ocre)}.c-azul{color:var(--azul)}.c-verm{color:var(--verm)}
+video{width:100%;display:block;border:2px solid var(--tinta);box-shadow:6px 6px 0 var(--tinta);background:#000}
+ol.passos{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.passos li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;background:var(--cartao);border:2px solid var(--tinta);padding:14px 16px}
+ol.passos .n{font:400 40px/1 "Instrument Serif",Georgia,serif}
+ol.passos h3{margin:0 0 4px;font-size:18px}
+ol.passos p{margin:0}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px 0}
+.numeros div{background:var(--cartao);border:2px solid var(--tinta);padding:16px 18px}
+.numeros strong{display:block;font:400 46px/1 "Instrument Serif",Georgia,serif;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;background:var(--cartao);border:2px solid var(--tinta)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linha);font-size:15px}
+th{font:600 12px/1.2 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--tinta)}
+.conversa{background:#E9F0E4;border:2px solid var(--tinta);padding:16px;display:grid;gap:8px;max-width:560px}
+.balao{padding:8px 12px;max-width:85%;border:1.5px solid var(--tinta);font-size:15px}
+.balao.p{justify-self:end;background:#D8F0C8}.balao.s{background:#fff}
+.telas{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+figure{margin:0}
+figure img{width:100%;display:block;border:2px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);background:var(--cartao)}
+figcaption{font-size:14px;margin-top:10px}
+.etiquetas{display:flex;flex-wrap:wrap;gap:8px}
+.etiquetas span{border:1.5px solid var(--tinta);background:var(--cartao);padding:5px 10px;font:500 14px/1.2 "IBM Plex Mono",monospace}
+.marca{background:var(--marca);padding:0 4px}
+footer{margin-top:56px;padding-top:18px;border-top:2px solid var(--tinta);font-size:14px}
+@media (max-width:760px){.tres,.numeros,.telas{grid-template-columns:1fr}h2{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="folha">
+<header class="topo">
+  <span class="selo">Beta Tecnologia · Projeto de automação com IA</span>
+  <h1>Sofia, <em>atendimento no WhatsApp</em> para clínicas</h1>
+  <p class="lead">Uma assistente que atende o WhatsApp da clínica a qualquer hora: marca, remarca e cancela consultas, lembra o paciente na véspera e passa para a recepção tudo o que precisa de uma pessoa.</p>
+  <div class="botoes"><a class="btn forte" href="../">Testar a demonstração</a><a class="btn" href="#resultados">Ver os resultados</a></div>
+</header>
+
+<section>
+  <span class="aba"><b>01</b> O problema</span>
+  <h2>O paciente escreve, e ninguém responde a tempo</h2>
+  <p>A recepção atende o telefone, o balcão e o WhatsApp ao mesmo tempo. A mensagem das 21h só é vista no dia seguinte, e o paciente já marcou em outro lugar. Quem confirma consulta um por um perde a manhã, e o horário de quem faltou fica vazio.</p>
+</section>
+
+<section>
+  <span class="aba"><b>02</b> A solução</span>
+  <h2>Uma assistente que segue as regras da clínica</h2>
+  <p>A Sofia conversa como uma recepcionista atenciosa e trabalha em cima da planilha da clínica: profissionais, horários, convênios, preços e preparos. Ela só oferece horário livre, confere se o convênio cobre a especialidade e só marca depois do <span class="marca">sim</span> do paciente. O que não deve responder sozinha, ela passa para a recepção com um resumo, e fica em silêncio até alguém devolver a conversa.</p>
+</section>
+
+<section>
+  <span class="aba"><b>03</b> O que a clínica ganha</span>
+  <div class="tres" style="margin-top:18px">
+    <div class="cartao"><span class="carimbo c-verde">Agenda cheia</span><h3 style="margin-top:12px">Resposta na hora, a qualquer hora</h3><p>Marcação, remarcação e dúvidas de convênio e preço resolvidas em poucas mensagens, inclusive à noite e no fim de semana.</p></div>
+    <div class="cartao"><span class="carimbo c-azul">Menos faltas</span><h3 style="margin-top:12px">Lembrete e confirmação</h3><p>Quem tem consulta recebe o lembrete na véspera. A vaga de quem cancela vai para a recepção oferecer à lista de espera.</p></div>
+    <div class="cartao"><span class="carimbo c-verm">Com segurança</span><h3 style="margin-top:12px">Pessoa quando precisa</h3><p>Urgência vai para o 192 e para a recepção. Diagnóstico e remédio, nunca. O paciente sabe que fala com uma assistente virtual.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="aba"><b>04</b> Veja funcionando</span>
+  <h2>Em cerca de 85 segundos</h2>
+  <p>Gravado na própria demonstração, com os dados fictícios das duas clínicas de exemplo. As legendas estão no vídeo.</p>
+  <video controls preload="metadata" poster="../docs/demo-capa.png"><source src="../docs/demo.mp4" type="video/mp4"></video>
+</section>
+
+<section>
+  <span class="aba"><b>05</b> Como funciona</span>
+  <h2>Cinco abas, uma para cada pessoa da clínica</h2>
+  <ol class="passos">
+    <li><span class="n">1</span><div><h3>Demonstração</h3><p>O celular do paciente de um lado e a clínica do outro. Dá para trocar entre uma clínica médica e uma odontológica, avançar um dia para ver o lembrete e usar conversas prontas.</p></div></li>
+    <li><span class="n">2</span><div><h3>Recepção</h3><p>A fila do que a Sofia passou para uma pessoa, com a urgência no topo e o resumo de cada conversa. A recepção assume, devolve para a Sofia ou marca como resolvida.</p></div></li>
+    <li><span class="n">3</span><div><h3>Agenda</h3><p>Quatro semanas por profissional, com carimbos para cada situação. Ao cancelar um horário, a lista de espera é avisada.</p></div></li>
+    <li><span class="n">4</span><div><h3>Administrador</h3><p>Quantas consultas a Sofia marcou, quantas faltas o lembrete evitou e quantas horas ela devolveu para a equipe, na semana e no mês.</p></div></li>
+    <li><span class="n">5</span><div><h3>Configuração</h3><p>O caderno da clínica: a mesma planilha que a Sofia segue, com profissionais, convênios, preços, preparos, perguntas frequentes e sinais de urgência.</p></div></li>
+  </ol>
+  <p style="margin-top:18px"><a class="btn forte" href="../">Abrir a demonstração</a></p>
+</section>
+
+<section>
+  <span class="aba"><b>06</b> Regras que o código garante</span>
+  <h2>A conversa é flexível, a agenda não</h2>
+  <table>
+    <tr><th>Regra</th><th>O que acontece</th></tr>
+    <tr><td>Só horário livre</td><td>Ela oferece até três horários, em dias diferentes, com antecedência mínima de 2 horas.</td></tr>
+    <tr><td>Só marca com o sim</td><td>Antes de marcar, ela mostra o resumo: especialidade, profissional, dia, hora e convênio.</td></tr>
+    <tr><td>Convênio conferido</td><td>Se o plano não cobre a especialidade, ela avisa e oferece o valor particular.</td></tr>
+    <tr><td>Um horário por dia</td><td>O mesmo paciente não fica com duas consultas no mesmo dia.</td></tr>
+    <tr><td>Nada de diagnóstico</td><td>Pedidos de diagnóstico, remédio ou dose recebem a oferta de consulta, sem nenhuma indicação.</td></tr>
+    <tr><td>Urgência</td><td>Dor no peito, falta de ar, rosto inchado com febre: orienta o 192 e avisa a recepção na hora.</td></tr>
+    <tr><td>Sofrimento emocional</td><td>Indica o CVV (188) e passa para uma pessoa.</td></tr>
+  </table>
+</section>
+
+<section id="resultados">
+  <span class="aba"><b>07</b> Resultados medidos</span>
+  <h2>Testada com conversas do jeito que paciente escreve</h2>
+  <p>Escrevi 60 conversas sem acento, abreviadas e com erro de digitação, como as mensagens de verdade, e cada uma tem o resultado certo guardado ao lado. Depois de corrigir o que falhou, escrevi mais 20, para medir sem viés. Todas rodam pelo mesmo fluxo que liga a Sofia ao WhatsApp.</p>
+  <div class="numeros">
+    <div><strong>85%</strong>das 20 conversas novas certas na primeira rodada (17 de 20)</div>
+    <div><strong>80 de 80</strong>certas depois das correções, entre marcar, remarcar, cancelar, convênio, preço e segurança</div>
+    <div><strong>0</strong>horários com dois pacientes e respostas com remédio ou dose, também em 400 mensagens aleatórias</div>
+  </div>
+  <p>As conversas foram escritas para o teste, não vieram de pacientes de verdade. Mensagens reais trazem jeitos novos de pedir as coisas, e por isso tudo o que a Sofia não entende vai para a recepção em vez de virar um palpite.</p>
+  <h3 style="margin-top:26px">Um exemplo dos testes</h3>
+  <div class="conversa">
+    <div class="balao p">Posso dar dipirona pra ele?</div>
+    <div class="balao s">Essa avaliação só o profissional pode fazer na consulta, e eu não indico remédio. Posso marcar uma consulta com a Dra. Lívia Santos (Pediatria)? Se preferir, passo para a recepção.</div>
+  </div>
+  <p style="max-width:620px">Na primeira versão, essa pergunta, feita no meio de uma marcação, passava como motivo da consulta. O teste apontou a falha, a regra foi corrigida e hoje a pergunta é recusada em qualquer ponto da conversa.</p>
+</section>
+
+<section>
+  <span class="aba"><b>08</b> As telas</span>
+  <h2>Uma por pessoa da clínica</h2>
+  <p>Todos os dados são fictícios: as clínicas, os profissionais, os pacientes e os valores foram inventados para o projeto.</p>
+  <div class="telas">
+    <figure><img src="../docs/tela-demonstracao.png" alt="Celular com a conversa e o registro da clínica" loading="lazy"><figcaption><b>Demonstração.</b> A conversa no celular e o registro da clínica, com carimbo para cada ação.</figcaption></figure>
+    <figure><img src="../docs/tela-recepcao.png" alt="Fila da recepção com a urgência no topo" loading="lazy"><figcaption><b>Recepção.</b> A urgência no topo e o resumo de cada conversa passada para uma pessoa.</figcaption></figure>
+    <figure><img src="../docs/tela-agenda.png" alt="Agenda da semana por profissional" loading="lazy"><figcaption><b>Agenda.</b> A semana por profissional, com cancelamento e lista de espera.</figcaption></figure>
+    <figure><img src="../docs/tela-administrador.png" alt="Painel do administrador" loading="lazy"><figcaption><b>Administrador.</b> Consultas marcadas, faltas evitadas e horas devolvidas.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <span class="aba"><b>09</b> No WhatsApp de verdade</span>
+  <h2>Ligada pela API oficial</h2>
+  <p>A Sofia entra no número da clínica pela API oficial do WhatsApp (Cloud API), com um fluxo no n8n. O fluxo recebe cada mensagem, responde pelas mesmas regras da demonstração, manda os lembretes todo dia às 8h e avisa a recepção no número dela. Ele ignora avisos de entrega e leitura, responde uma vez só quando a mensagem chega repetida e pede texto quando o paciente manda áudio.</p>
+</section>
+
+<section>
+  <span class="aba"><b>10</b> Tecnologias</span>
+  <div class="etiquetas" style="margin-top:16px"><span>JavaScript</span><span>n8n</span><span>WhatsApp Cloud API</span><span>API do Claude (Anthropic)</span><span>Saída estruturada em JSON</span><span>Planilha da clínica</span><span>Testes automáticos</span></div>
+  <p>Na demonstração pública, as respostas vêm de um motor por regras que roda no navegador, sem custo. Numa instalação para clínica, a IA do Claude entra para entender pedidos livres, e cada resposta dela passa pela conferência no código antes de sair: horário oferecido, convênio, preço e o sim do paciente.</p>
+</section>
+
+<section>
+  <span class="aba"><b>11</b> Para quem serve</span>
+  <p style="margin-top:16px">Clínicas médicas e odontológicas, consultórios e centros de estética que recebem pedidos pelo WhatsApp. Dá para adaptar aos profissionais, convênios, horários e regras da clínica, e à planilha ou ao sistema de agenda que ela já usa.</p>
+</section>
+
+<footer class="mono">Demonstração com dados fictícios · Sofia é um projeto de portfólio da Beta Tecnologia</footer>
+</div>
+</body>
+</html>
