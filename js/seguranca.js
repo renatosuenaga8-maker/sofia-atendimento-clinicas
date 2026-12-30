@@ -48,8 +48,8 @@
     const respirar = /respirar|engolir|ar\b|peito|desmai|convuls|consciencia|avc|infarto|fala|rosto torto|boca torta/.test(t);
     const primeiro = nome ? nome.split(' ')[0] + ', ' : '';
     if (tipoClinica === 'odonto' && !respirar)
-      return `${primeiro}isso precisa de atendimento hoje. Se tiver dificuldade para respirar ou engolir, ligue 192 ou vá ao pronto-socorro agora. Já avisei a nossa recepção, que vai falar com você em seguida.`;
-    return `${primeiro}isso pode ser grave. Ligue agora para o SAMU no 192 ou vá ao pronto-socorro mais próximo. Já avisei a nossa recepção, que vai falar com você em seguida.`;
+      return `${primeiro ? primeiro + 'isso' : 'Isso'} precisa de atendimento hoje. Se tiver dificuldade para respirar ou engolir, ligue 192 ou vá ao pronto-socorro agora. Já avisei a nossa recepção, que vai falar com você em seguida.`;
+    return `${primeiro ? primeiro + 'isso' : 'Isso'} pode ser grave. Ligue agora para o SAMU no 192 ou vá ao pronto-socorro mais próximo. Já avisei a nossa recepção, que vai falar com você em seguida.`;
   }
   const RESPOSTAS = {
     sensivel: 'Sinto muito que você esteja passando por isso. Você não precisa enfrentar sozinho: o CVV atende 24 horas pelo 188, de graça. Também avisei a nossa recepção, que vai falar com você por aqui.',
